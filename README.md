@@ -1,5 +1,7 @@
 # Квиз — Сертификация ТОиР
 
+Онлайн-квиз: https://ada1se.github.io/quizz/
+
 Лёгкий веб-квиз на React + TypeScript + Vite + Tailwind CSS (375 вопросов по сертификации организаций ТОиР).
 
 ## Возможности
@@ -23,4 +25,4 @@ npm run dev
 npm run build
 ```
 
-Готовая статика появится в папке `dist/` (в `vite.config.ts` задан `base: './'`, поэтому проект можно сразу деплоить на GitHub Pages или Vercel).
+Готовая статика появится в папке `dist/` (деплой на GitHub Pages настроен через `.github/workflows/deploy.yml`).
