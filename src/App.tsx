@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, ChevronUp, Home, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import rawQuestionsData from '@/data/questions.json'
+import certificationQuestionsData from '@/data/questions.json'
+import survivabilityQuestionsData from '@/data/survivability-questions.json'
 import {
   getQuestionChunks,
   isSelectionCorrect,
@@ -11,13 +12,28 @@ import { cn } from '@/lib/utils'
 import type { QuizAnswerRecord, QuizQuestion } from '@/types/quiz'
 
 type Stage = 'start' | 'quiz' | 'result'
+type SubjectId = 'certification' | 'survivability'
 
 const DELAY_OPTIONS = [1, 2, 3, 5, 10] as const
-const rawQuestions = rawQuestionsData as QuizQuestion[]
-const questionChunks = getQuestionChunks(rawQuestions, 50)
+
+const SUBJECTS = [
+  {
+    id: 'certification' as const,
+    label: 'Сертификация ТОиР',
+    title: 'Сертификация ТОиР',
+    chunks: getQuestionChunks(certificationQuestionsData as QuizQuestion[], 50),
+  },
+  {
+    id: 'survivability' as const,
+    label: 'Живучесть',
+    title: 'Эксплуатационная живучесть',
+    chunks: getQuestionChunks(survivabilityQuestionsData as QuizQuestion[], 50),
+  },
+]
 
 export function App() {
   const [stage, setStage] = useState<Stage>('start')
+  const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId>('certification')
   const [selectedChunkId, setSelectedChunkId] = useState<number>(0)
   const [delaySeconds, setDelaySeconds] = useState<number>(2)
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -27,21 +43,32 @@ export function App() {
   const [records, setRecords] = useState<QuizAnswerRecord[]>([])
   const [showMistakes, setShowMistakes] = useState(false)
 
+  const activeSubject =
+    SUBJECTS.find((subject) => subject.id === selectedSubjectId) ?? SUBJECTS[0]
+  const questionChunks = activeSubject.chunks
   const currentQuestion = questions[currentIndex]
   const activeChunk = questionChunks[selectedChunkId] ?? questionChunks[0]
 
-  const startQuiz = useCallback((chunkId: number) => {
-    const chunk = questionChunks[chunkId] ?? questionChunks[0]
-    if (!chunk) return
-    setSelectedChunkId(chunk.id)
-    setQuestions(prepareQuizSession(chunk.questions))
-    setCurrentIndex(0)
-    setSelectedIndices([])
-    setSubmitted(false)
-    setRecords([])
-    setShowMistakes(false)
-    setStage('quiz')
+  const selectSubject = useCallback((subjectId: SubjectId) => {
+    setSelectedSubjectId(subjectId)
+    setSelectedChunkId(0)
   }, [])
+
+  const startQuiz = useCallback(
+    (chunkId: number) => {
+      const chunk = questionChunks[chunkId] ?? questionChunks[0]
+      if (!chunk) return
+      setSelectedChunkId(chunk.id)
+      setQuestions(prepareQuizSession(chunk.questions))
+      setCurrentIndex(0)
+      setSelectedIndices([])
+      setSubmitted(false)
+      setRecords([])
+      setShowMistakes(false)
+      setStage('quiz')
+    },
+    [questionChunks],
+  )
 
   const goHome = useCallback(() => {
     setQuestions([])
@@ -172,8 +199,35 @@ export function App() {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background px-3 py-4 text-foreground">
         <div className="w-full max-w-md border border-border bg-card p-5 sm:p-6">
-          <h1 className="text-center text-lg font-semibold tracking-tight sm:text-xl">
-            Сертификация ТОиР
+          <div
+            role="tablist"
+            aria-label="Предмет"
+            className="grid grid-cols-2 gap-1 border border-border bg-muted/40 p-1"
+          >
+            {SUBJECTS.map((subject) => {
+              const isSelected = subject.id === selectedSubjectId
+              return (
+                <button
+                  key={subject.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => selectSubject(subject.id)}
+                  className={cn(
+                    'cursor-pointer px-2 py-1.5 text-center text-xs font-medium transition-colors',
+                    isSelected
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {subject.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <h1 className="mt-4 text-center text-lg font-semibold tracking-tight sm:text-xl">
+            {activeSubject.title}
           </h1>
 
           <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -218,7 +272,7 @@ export function App() {
         <div className="mx-auto w-full max-w-xl space-y-4">
           <section className="border border-border bg-card p-5 text-center sm:p-6">
             <div className="text-xs font-medium tabular-nums text-muted-foreground">
-              {activeChunk?.label}
+              {activeSubject.label} · {activeChunk?.label}
             </div>
             <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
               {percentage}%
