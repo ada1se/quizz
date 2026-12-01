@@ -25,4 +25,4 @@ npm run dev
 npm run build
 ```
 
-Готовая статика появится в папке `dist/` (деплой на GitHub Pages настроен через `.github/workflows/deploy.yml`).
+Готовая статика собирается в папку `dist/` и публикуется в ветку `gh-pages`.
