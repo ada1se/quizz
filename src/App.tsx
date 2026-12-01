@@ -19,14 +19,14 @@ const DELAY_OPTIONS = [1, 2, 3, 5, 10] as const
 const SUBJECTS = [
   {
     id: 'certification' as const,
-    label: 'Сертификация ТОиР',
-    title: 'Сертификация ТОиР',
+    label: 'Сертификация',
+    title: 'Сертификация',
     chunks: getQuestionChunks(certificationQuestionsData as QuizQuestion[], 50),
   },
   {
     id: 'survivability' as const,
-    label: 'Живучесть',
-    title: 'Эксплуатационная живучесть',
+    label: 'Эксплуатация',
+    title: 'Эксплуатация',
     chunks: getQuestionChunks(survivabilityQuestionsData as QuizQuestion[], 50),
   },
 ]
